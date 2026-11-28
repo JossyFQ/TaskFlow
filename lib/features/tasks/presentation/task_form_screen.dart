@@ -2,12 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class TaskDraft {
-  const TaskDraft(
-    this.title,
-    this.description,
-    this.priority, [
-    this.dueDate,
-  ]);
+  const TaskDraft(this.title, this.description, this.priority, [this.dueDate]);
 
   final String title;
   final String description;
@@ -79,16 +74,16 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
             TextFormField(
               controller: _title,
               decoration: const InputDecoration(
-                labelText: 'Título de la tarea',
-                hintText: 'Ej. Entregar reporte de Flutter',
+                labelText: 'Título',
+                //hintText: 'Ej. Entregar reporte de Flutter',
               ),
               validator: (value) {
                 final title = value?.trim() ?? '';
                 if (title.isEmpty) {
-                  return 'Por favor, ingresa un título para la tarea.';
+                  return 'Escribe un título.';
                 }
                 if (title.length < 3) {
-                  return 'El título debe tener al menos 3 caracteres.';
+                  return 'Usa al menos 3 caracteres.';
                 }
                 return null;
               },
@@ -97,8 +92,8 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
             TextFormField(
               controller: _description,
               decoration: const InputDecoration(
-                labelText: 'Descripción (Opcional)',
-                hintText: 'Detalles adicionales...',
+                labelText: 'Descripción',
+                //hintText: 'Detalles adicionales...',
               ),
               maxLines: 3,
             ),
@@ -108,10 +103,8 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               decoration: const InputDecoration(labelText: 'Prioridad'),
               items: ['Alta', 'Media', 'Baja']
                   .map(
-                    (value) => DropdownMenuItem(
-                      value: value,
-                      child: Text(value),
-                    ),
+                    (value) =>
+                        DropdownMenuItem(value: value, child: Text(value)),
                   )
                   .toList(),
               onChanged: (value) =>
@@ -132,10 +125,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _submit,
-              child: const Text('Guardar borrador'),
-            ),
+            FilledButton(onPressed: _submit, child: const Text('Guardar')),
           ],
         ),
       ),

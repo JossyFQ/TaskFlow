@@ -98,3 +98,28 @@ Se ha implementado la pantalla `TaskFormScreen` accesible mediante el botón flo
   - `title`: Requerido. Muestra *"Por favor, ingresa un título para la tarea."* si está vacío, o *"El título debe tener al menos 3 caracteres."* si tiene menos de 3 letras.
 - **Selector de fecha (`showDatePicker`)**: Permite seleccionar una fecha límite opcional mediante un calendario nativo. Si no se selecciona ninguna fecha, el borrador mantiene `dueDate = null` y se guarda con la etiqueta `"Sin fecha límite"`.
 - **Retorno de datos**: Al presionar **"Guardar borrador"**, se ejecuta `context.pop(draft)` devolviendo el borrador a `TaskListScreen`, la cual muestra una notificación flotante (`SnackBar`) con el título y la fecha límite seleccionada.
+
+## Operaciones CRUD y Simulación de Escrituras en JSONPlaceholder
+
+Se implementó el ciclo de vida completo de operaciones CRUD (`POST`, `PATCH`, `DELETE`) en TaskFlow comunicándose con la API remota a través de Dio:
+
+1. **Creación de Tarea (`POST /todos`)**:
+   - En la vista principal, al presionar `+ Nueva tarea` y enviar el borrador válido, se ejecuta `createTask(title, description, priority)`.
+   - Dio envía una solicitud `POST` a `/todos`.
+   - **Respuesta**: El servidor responde con `HTTP 201 Created` y un objeto JSON con un nuevo ID simulado (`id: 201`).
+   - **UI**: Muestra un `SnackBar` con el mensaje *"Tarea creada"* y la añade a la lista local del `TasksViewModel`.
+
+2. **Edición de Tarea (`PATCH /todos/:id`)**:
+   - En la vista de detalle `TaskDetailScreen`, al presionar el botón **Editar título**, un diálogo `AlertDialog` permite ingresar un nuevo título.
+   - Dio envía una solicitud `PATCH` a `/todos/:id` con el título modificado.
+   - **Respuesta**: El servidor responde con `HTTP 200 OK`.
+   - **UI**: Muestra un `SnackBar` con el mensaje *"Tarea actualizada"* y refresca la vista de detalle y la lista.
+
+3. **Eliminación de Tarea (`DELETE /todos/:id`)**:
+   - En la vista de detalle, al presionar **Eliminar tarea**, un diálogo de confirmación `AlertDialog` pregunta *"¿Eliminar [título]?"*.
+   - Si el usuario confirma, Dio envía una solicitud `DELETE` a `/todos/:id`.
+   - **Respuesta**: El servidor responde con `HTTP 200 OK`.
+   - **UI**: Remueve la tarea de la lista en `TasksViewModel` y regresa a la pantalla principal con `context.pop()`.
+
+> [!NOTE]
+> **Anotación sobre JSONPlaceholder**: JSONPlaceholder es una API pública de prueba de solo lectura. Las operaciones de escritura (`POST`, `PATCH`, `DELETE`) son **simuladas por el servidor remoto**. Esto significa que aunque el servidor responde con códigos HTTP exitosos (200 OK / 201 Created), **los cambios no se persisten de forma permanente en la base de datos remota de JSONPlaceholder**. Si la aplicación se reinicia o se fuerza una recarga completa (`loadTasks`), los datos originales del usuario en la API volverán a mostrarse.
