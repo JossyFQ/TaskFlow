@@ -123,3 +123,24 @@ Se implementó el ciclo de vida completo de operaciones CRUD (`POST`, `PATCH`, `
 
 > [!NOTE]
 > **Anotación sobre JSONPlaceholder**: JSONPlaceholder es una API pública de prueba de solo lectura. Las operaciones de escritura (`POST`, `PATCH`, `DELETE`) son **simuladas por el servidor remoto**. Esto significa que aunque el servidor responde con códigos HTTP exitosos (200 OK / 201 Created), **los cambios no se persisten de forma permanente en la base de datos remota de JSONPlaceholder**. Si la aplicación se reinicia o se fuerza una recarga completa (`loadTasks`), los datos originales del usuario en la API volverán a mostrarse.
+
+## Manejo de Excepciones de Dominio y Control de Envíos
+
+Se agregaron mecanismos robustos para la gestión de errores y prevención de solicitudes duplicadas:
+
+1. **Excepción de Dominio (`TaskFailure`)**:
+   - `lib/core/task_failure.dart` define una excepción limpia sin exponer errores técnicos de la red al usuario.
+   - `RemoteTaskRepository` captura `DioException` y distingue:
+     - **Error de Red/Conexión**: *"Revisa tu conexión a internet."*
+     - **Timeout del servidor**: *"El servidor tardó demasiado."*
+     - **Respuesta de estado HTTP (4xx/5xx)**: *"La API respondió con HTTP [código]."*
+     - **Fallo de formato de datos**: *"La API devolvió datos inesperados."*
+
+2. **Protección contra Envíos Repetidos (`isSaving`)**:
+   - `TasksViewModel` gestiona la variable de estado `isSaving`.
+   - En las operaciones `createTask`, `updateTask` y `deleteTask`, si `isSaving == true`, se ignora cualquier llamada subsecuente hasta que termine la petición.
+   - Garantiza que el usuario no envíe duplicados ni ejecute solicitudes paralelas por pulsar el botón múltiples veces.
+
+3. **Reintento de Carga**:
+   - Al detectarse un fallo de red o error de API, la UI muestra el mensaje limpio contenido en `TaskFailure` junto con el botón **Reintentar**.
+   - Al pulsar **Reintentar**, se ejecuta `loadTasks()`, restableciendo la lista una vez resuelto el problema de conexión sin necesidad de reiniciar la app.

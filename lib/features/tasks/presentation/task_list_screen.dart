@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import 'tasks_view_model.dart';
 import 'task_form_screen.dart';
+import 'tasks_view_model.dart';
 
 class TaskListScreen extends StatelessWidget {
   const TaskListScreen({super.key});
@@ -30,12 +30,7 @@ class TaskListScreen extends StatelessWidget {
         onPressed: () async {
           final draft = await context.push<TaskDraft>('/new');
           if (!context.mounted || draft == null) return;
-          /*
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Formulario válido: ${draft.title}')),
-            );
-          },
-          */
+
           try {
             await context.read<TasksViewModel>().createTask(
               draft.title,
@@ -47,10 +42,11 @@ class TaskListScreen extends StatelessWidget {
                   .showSnackBar(const SnackBar(content: Text('Tarea creada')));
             }
           } catch (_) {
-            if (context.mounted)
+            if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('No se pudo crear la tarea')),
               );
+            }
           }
         },
         icon: const Icon(Icons.add),

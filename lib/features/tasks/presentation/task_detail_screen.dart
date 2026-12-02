@@ -75,28 +75,30 @@ class TaskDetailScreen extends StatelessWidget {
                     controller.dispose();
                     if (!context.mounted ||
                         newTitle == null ||
-                        newTitle.length < 3)
+                        newTitle.length < 3) {
                       return;
+                    }
                     try {
                       await context.read<TasksViewModel>().updateTask(
                         task.copyWith(title: newTitle),
                       );
-                      if (context.mounted)
+                      if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Tarea actualizada')),
                         );
+                      }
                     } catch (_) {
-                      if (context.mounted)
+                      if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text('No se pudo actualizar'),
                           ),
                         );
+                      }
                     }
                   },
                   child: const Text('Editar título'),
                 ),
-
                 const SizedBox(height: 12),
                 OutlinedButton(
                   onPressed: () async {
