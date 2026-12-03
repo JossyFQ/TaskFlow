@@ -144,3 +144,21 @@ Se agregaron mecanismos robustos para la gestión de errores y prevención de so
 3. **Reintento de Carga**:
    - Al detectarse un fallo de red o error de API, la UI muestra el mensaje limpio contenido en `TaskFailure` junto con el botón **Reintentar**.
    - Al pulsar **Reintentar**, se ejecuta `loadTasks()`, restableciendo la lista una vez resuelto el problema de conexión sin necesidad de reiniciar la app.
+
+## Pruebas Automatizadas (Unitarias y Widgets)
+
+Se configuró el conjunto de pruebas unitarias y de widgets en el directorio `test/`:
+
+1. **Prueba de Modelo (`test/task_model_test.dart`)**:
+   - Comprueba la conversión de JSON de la API (`completed` -> `isCompleted`) y la asignación de valores por defecto para campos ausentes (`priority`, `description`).
+
+2. **Fake de Repositorio (`test/fake_task_repository.dart`)**:
+   - Implementa `TaskRepository` con la firma de 3 parámetros en `createTask(title, description, priority)`. Permite simular éxito y fallos controlados (`shouldFail = true`) para testing.
+
+3. **Pruebas de ViewModel (`test/tasks_view_model_test.dart`)**:
+   - Prueba el estado de lista vacía (`isEmpty == true`) al cargar 0 tareas.
+   - Prueba la captura de errores en `loadTasks()` cuando el repositorio lanza una excepción, verificando que `errorMessage` contenga datos y `tasks` quede vacía.
+
+4. **Pruebas de Widgets (`test/task_widgets_test.dart`)**:
+   - Prueba que el formulario `TaskFormScreen` solicite un título al presionar **Guardar** con el campo vacío (*"Escribe un título."*).
+   - Prueba la UI de `TaskListScreen` con estado vacío usando `FakeTaskRepository([])`.
