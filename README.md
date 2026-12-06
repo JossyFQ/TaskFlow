@@ -162,3 +162,20 @@ Se configuró el conjunto de pruebas unitarias y de widgets en el directorio `te
 4. **Pruebas de Widgets (`test/task_widgets_test.dart`)**:
    - Prueba que el formulario `TaskFormScreen` solicite un título al presionar **Guardar** con el campo vacío (*"Escribe un título."*).
    - Prueba la UI de `TaskListScreen` con estado vacío usando `FakeTaskRepository([])`.
+
+## Persistencia de Configuración del Usuario (SharedPreferencesAsync)
+
+Se ha integrado el paquete `shared_preferences` para almacenar y consultar preferencias locales del usuario de forma asíncrona:
+
+1. **Servicio de Preferencias (`lib/core/user_preferences.dart`)**:
+   - Utiliza `SharedPreferencesAsync` para gestionar la clave `'user_name'`.
+   - `readName()`: Lee el nombre almacenado localmente de forma asíncrona (retornando `'Estudiante'` como valor inicial si no existe).
+   - `saveName(name)`: Guarda el nombre procesado en el almacenamiento local del dispositivo.
+
+2. **Pantalla de Configuración (`lib/core/settings_screen.dart`)**:
+   - Accesible mediante la ruta `/settings` y el ícono de engranaje (⚙️) en las acciones del `AppBar`.
+   - Muestra un campo `TextField` que carga el nombre actual y permite guardarlo asíncronamente con retroalimentación vía `SnackBar`.
+
+3. **Persistencia entre Reinicios**:
+   - El nombre guardado se refresca dinámicamente en el encabezado principal (`Mis tareas - [TuNombre]`).
+   - Los datos persisten de manera local en el sistema de archivos del dispositivo, manteniéndose guardados incluso después de detener y reiniciar la aplicación.

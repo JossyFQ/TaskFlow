@@ -1,12 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/user_preferences.dart';
 import 'task_form_screen.dart';
 import 'tasks_view_model.dart';
 
-class TaskListScreen extends StatelessWidget {
-  const TaskListScreen({super.key});
+class TaskListScreen extends StatefulWidget {
+  const TaskListScreen({super.key, this.preferences});
+
+  final UserPreferences? preferences;
+
+  @override
+  State<TaskListScreen> createState() => _TaskListScreenState();
+}
+
+class _TaskListScreenState extends State<TaskListScreen> {
+  String _userName = 'Estudiante';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserName();
+  }
+
+  Future<void> _loadUserName() async {
+    try {
+      final prefs =
+          widget.preferences ?? UserPreferences(SharedPreferencesAsync());
+      final name = await prefs.readName();
+      if (mounted) {
+        setState(() {
+          _userName = name;
+        });
+      }
+    } catch (_) {}
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +44,7 @@ class TaskListScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mis tareas'),
+        title: Text('Mis tareas - $_userName'),
         actions: [
           IconButton(
             tooltip: 'Actualizar tareas',
@@ -22,6 +52,14 @@ class TaskListScreen extends StatelessWidget {
                 ? null
                 : () => context.read<TasksViewModel>().loadTasks(),
             icon: const Icon(Icons.refresh),
+          ),
+          IconButton(
+            tooltip: 'Configuración',
+            onPressed: () async {
+              await context.push('/settings');
+              _loadUserName();
+            },
+            icon: const Icon(Icons.settings),
           ),
         ],
       ),
