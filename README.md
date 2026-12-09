@@ -179,3 +179,25 @@ Se ha integrado el paquete `shared_preferences` para almacenar y consultar prefe
 3. **Persistencia entre Reinicios**:
    - El nombre guardado se refresca dinámicamente en el encabezado principal (`Mis tareas - [TuNombre]`).
    - Los datos persisten de manera local en el sistema de archivos del dispositivo, manteniéndose guardados incluso después de detener y reiniciar la aplicación.
+
+## Búsqueda, Filtros y Accesibilidad (Semantics y Tooltips)
+
+Se han integrado controles de búsqueda, filtros dinámicos y características de accesibilidad en la pantalla principal:
+
+1. **Estado de Búsqueda y Lista Derivada (`TasksViewModel`)**:
+   - Variables de estado `query` (búsqueda por texto) y `onlyPending` (filtro booleano de tareas pendientes).
+   - Getter `visibleTasks`: Calcula dinámicamente la lista de tareas visibles a partir de la lista original sin modificarla ni realizar peticiones innecesarias a la API.
+   - Métodos `setQuery()`, `setOnlyPending()` y `clearFilters()`, que notifican a los observadores mediante `notifyListeners()`.
+
+2. **Controles de Búsqueda que Preservan el Foco (`TaskSearchControls`)**:
+   - Implementado como un `StatefulWidget` en `lib/features/tasks/presentation/task_search_controls.dart`.
+   - Utiliza un `TextEditingController` local para evitar que el cursor o el foco del teclado se pierdan durante las reconstrucciones de la interfaz.
+   - Incluye un `TextField` para buscar por título, un `SwitchListTile` para *"Solo pendientes"* y el botón *"Limpiar filtros"* para restablecer el estado.
+
+3. **Manejo de Cero Coincidencias**:
+   - En `TaskListScreen`, se diferencia la lista sin tareas devueltas por la API del resultado de aplicar filtros.
+   - Si `visibleTasks` no contiene elementos debido a los filtros activos, la UI muestra el mensaje centrado: *"No hay resultados para estos filtros."*.
+
+4. **Accesibilidad y Guías de Diseño**:
+   - **Tooltips**: Los botones de acción representados únicamente por íconos en la barra superior incorporan etiquetas legibles para lectores de pantalla (`tooltip: 'Actualizar tareas'`, `tooltip: 'Configuración'`).
+   - **Diferenciación multimodal**: Los estados de las tareas no dependen únicamente del color, integrando íconos representativos (`Icons.check_circle` frente a `Icons.radio_button_unchecked`) combinados con descripciones textuales.
