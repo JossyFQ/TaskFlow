@@ -39,23 +39,78 @@ priority (Alta, Media o Baja), isCompleted (verdadero/falso),
 userId (entero que identifica al usuario de prueba).
 
 ### Pantallas previstas
-Lista: tarjetas de tareas y acción para crear.
-Detalle: información completa y futuras acciones de editar o eliminar.
-Formulario: campos de título, descripción y prioridad.
+- **Lista:** tarjetas de tareas y acción para crear.
+- **Detalle:** información completa y futuras acciones de editar o eliminar.
+- **Formulario:** campos de título, descripción y prioridad.
 
 ### Requisitos no funcionales
-La navegación debe tener textos comprensibles.
-Un id inexistente debe mostrar un mensaje en vez de cerrar la app.
+- La navegación debe tener textos comprensibles.
+- Un id inexistente debe mostrar un mensaje en vez de cerrar la app.
 
 ### Contrato de API que necesitaremos
-GET /tasks        listar tareas
-GET /tasks/:id    consultar detalle
-POST /tasks       crear tarea
-PATCH /tasks/:id  actualizar tarea
-DELETE /tasks/:id eliminar tarea
+- GET /tasks        listar tareas
+- GET /tasks/:id    consultar detalle
+- POST /tasks       crear tarea
+- PATCH /tasks/:id  actualizar tarea
+- DELETE /tasks/:id eliminar tarea
 
 La API concreta se elegirá después. Estas rutas son requisitos, no
 direcciones de un servidor ya conectado.
+
+## TaskFlow
+- **Problema:** Necesidad de organizar actividades académicas, realizar seguimiento de entregas pendientes y saber cuáles me faltan por completar.
+- **Usuario objetivo:** Estudiante que planifica entregas semanales y gestiona sus tareas académicas cotidianas.
+
+## Requisitos
+- Flutter SDK (`^3.13.7` o superior).
+- Android SDK (API 21+).
+- Emulador Android, teléfono físico o navegador web.
+
+## Instalación
+```bash
+flutter pub get
+flutter run
+```
+
+## Arquitectura
+- **Flujo de datos:** View → ViewModel → Repository → TaskApiService → API.
+- **Nombres de archivos y rutas principales (¿Dónde empezar?):**
+  - `lib/main.dart`: Punto de entrada de la app y configuración global de providers.
+  - `lib/app/taskflow_app.dart`: Configuración de `MaterialApp` y mapa de rutas con `GoRouter` (`/`, `/new`, `/task/:id`, `/settings`).
+  - `lib/core/`: Componentes transversales (`app_theme.dart`, `task_failure.dart`, `user_preferences.dart`, `settings_screen.dart`).
+  - `lib/features/tasks/domain/task.dart`: Modelo de datos `Task`.
+  - `lib/features/tasks/data/`: Capa de datos (`task_repository.dart`, `remote_task_repository.dart`, `task_api_service.dart`).
+  - `lib/features/tasks/presentation/`: Interfaz y ViewModel (`tasks_view_model.dart`, `task_list_screen.dart`, `task_search_controls.dart`, `task_detail_screen.dart`, `task_form_screen.dart`).
+  - `test/`: Pruebas unitarias y de widgets (`task_model_test.dart`, `tasks_view_model_test.dart`, `task_widgets_test.dart`, `fake_task_repository.dart`).
+
+## API y limitaciones
+- **URL exactas y Endpoints:** `https://jsonplaceholder.typicode.com/todos?userId=2`, `POST /todos`, `PATCH /todos/:id`, `DELETE /todos/:id`.
+- **Campos JSON:** `userId`, `id`, `title`, `completed` (con `description` y `priority` asignados por defecto al no ser provistos por la API).
+- **Limitación de escrituras:** JSONPlaceholder es un servidor de pruebas de solo lectura. Las operaciones `POST`, `PATCH` y `DELETE` son **simuladas por el servidor remoto** y **no se persisten de forma permanente** al reiniciar la aplicación.
+
+## Pruebas
+Comandos de comprobación y calidad de código:
+```bash
+dart format lib test
+flutter analyze
+flutter test
+```
+
+### Lista de Verificación
+- [x] La app inicia y consulta la API
+- [x] Lista y detalle muestran la tarea correcta
+- [x] Crear, editar y eliminar muestran éxito o error
+- [x] Reintentar recupera una carga fallida
+- [x] Filtros y preferencias funcionan
+- [x] `flutter analyze` y `flutter test` terminan bien
+
+## Capturas
+Recomendación de capturas de pantalla para la evidencia:
+1. **Lista de tareas:** Pantalla principal con el encabezado del nombre guardado, buscador y tarjetas.
+2. **Filtros activos:** Búsqueda por texto, switch de *"Solo pendientes"* activo o mensaje de cero coincidencias.
+3. **Detalle de tarea:** Pantalla completa de detalle con botones para editar título y eliminar.
+4. **Formulario:** Creación de tarea con validaciones y selector de fecha (`showDatePicker`).
+5. **Manejo de errores:** Estado de fallo de conexión mostrando el mensaje de `TaskFailure` y el botón **Reintentar**.
 
 ## API de tareas
 
