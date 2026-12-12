@@ -18,7 +18,7 @@ samples, guidance on mobile development, and a full API reference.
 
 ## Alcance de TaskFlow
 
-Problema: necesito organizar actividades académicas y saber cuáles faltan.
+Problema: necesito organizar actividades académicas y saber cuáles faltan.  
 Usuario objetivo: estudiante que planifica entregas semanales.
 
 ### Historias de usuario y criterios de aceptación
